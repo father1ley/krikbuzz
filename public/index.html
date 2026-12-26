@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b3b2c">
+  <title>Krikbuzz Live</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="board" aria-label="Scoreboard">
+    <div class="bar">
+      <h1>Krikbuzz <span>Live</span></h1>
+      <p id="conn" role="status">Connecting…</p>
+      <button id="account" type="button">Sign in</button>
+    </div>
+    <div id="score"><p class="muted">Loading the match…</p></div>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="Match centre">
+    <button role="tab" id="t-live" aria-controls="p-live" aria-selected="true">Live</button>
+    <button role="tab" id="t-predict" aria-controls="p-predict" aria-selected="false" tabindex="-1">Predict</button>
+    <button role="tab" id="t-chat" aria-controls="p-chat" aria-selected="false" tabindex="-1">Chat</button>
+    <button role="tab" id="t-ask" aria-controls="p-ask" aria-selected="false" tabindex="-1">Ask</button>
+    <button role="tab" id="t-card" aria-controls="p-card" aria-selected="false" tabindex="-1">Scorecard</button>
+  </div>
+
+  <main id="main" tabindex="-1">
+    <section role="tabpanel" id="p-live" aria-labelledby="t-live">
+      <div id="summary"></div>
+      <p id="feed-empty" class="empty">Loading deliveries…</p>
+      <ol id="feed" class="feed" reversed></ol>
+    </section>
+
+    <section role="tabpanel" id="p-predict" aria-labelledby="t-predict" hidden>
+      <h2 id="pred-title">Next over</h2>
+      <p class="muted">Right bucket 10 points, next-door bucket 3. Locks when the over starts.</p>
+      <div class="buckets" role="group" aria-labelledby="pred-title">
+        <button type="button" data-bucket="0-5">0–5<small>runs</small></button>
+        <button type="button" data-bucket="6-10">6–10<small>runs</small></button>
+        <button type="button" data-bucket="11+">11+<small>runs</small></button>
+      </div>
+      <p id="pred-msg" role="status"></p>
+      <ul id="mine" class="plain"></ul>
+      <h2>Leaderboard</h2>
+      <p id="lb-empty" class="empty">No predictions yet. Be the first.</p>
+      <table id="lb" hidden><thead><tr><th>#</th><th>Fan</th><th>Exact</th><th>Points</th></tr></thead><tbody></tbody></table>
+    </section>
+
+    <section role="tabpanel" id="p-chat" aria-labelledby="t-chat" hidden>
+      <p id="chat-empty" class="empty">Quiet in the stands. Say something.</p>
+      <ul id="chat" class="plain chat" role="log" aria-label="Fan chat"></ul>
+      <p id="chat-msg" role="alert"></p>
+      <form id="chat-form" class="row">
+        <label class="sr" for="chat-input">Message</label>
+        <input id="chat-input" maxlength="280" autocomplete="off" placeholder="Say something" required>
+        <button type="submit">Send</button>
+      </form>
+    </section>
+
+    <section role="tabpanel" id="p-ask" aria-labelledby="t-ask" hidden>
+      <h2>Ask the match</h2>
+      <p class="muted">Answers come only from the balls bowled in this match.</p>
+      <div class="chips" id="examples">
+        <button type="button">Who is the top scorer?</button>
+        <button type="button">Who has the most wickets?</button>
+        <button type="button">What is the run rate?</button>
+        <button type="button">How many sixes?</button>
+      </div>
+      <form id="ask-form" class="row">
+        <label class="sr" for="ask-input">Your question</label>
+        <input id="ask-input" maxlength="200" autocomplete="off" placeholder="How many runs in the last over?" required>
+        <button type="button" id="mic" aria-label="Ask by voice" hidden>🎤</button>
+        <button type="submit">Ask</button>
+      </form>
+      <ul id="answers" class="plain" aria-live="polite"></ul>
+    </section>
+
+    <section role="tabpanel" id="p-card" aria-labelledby="t-card" hidden>
+      <div id="card"><p class="empty">Loading the scorecard…</p></div>
+    </section>
+  </main>
+
+  <p id="announce" class="sr" aria-live="polite"></p>
+
+  <dialog id="auth" aria-labelledby="auth-title">
+    <form id="auth-form">
+      <h2 id="auth-title">Sign in</h2>
+      <label id="name-row" hidden>Display name <input name="name" maxlength="40" autocomplete="nickname"></label>
+      <label>Email <input name="email" type="email" autocomplete="email" required></label>
+      <label>Password <input name="password" type="password" minlength="8" autocomplete="current-password" required></label>
+      <p id="auth-msg" role="alert"></p>
+      <button type="submit" id="auth-go">Sign in</button>
+      <button type="button" class="link" id="auth-switch">New here? Create an account</button>
+      <button type="button" class="link" id="auth-close">Close</button>
+    </form>
+  </dialog>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
