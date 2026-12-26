@@ -104,6 +104,22 @@ export async function createApp(config = {}) {
     windows.set(key, [...hits, now]);
     return true;
   }
+    // Behind a host's proxy every socket has the proxy's address, so read the real one when told to trust it.
+  const clientIp = (req) => (env.TRUST_PROXY === '1' && req.headers['x-real-ip']) || req.socket.remoteAddress;
+
+  // Per-IP limits, generous because many mobile users can share one address.
+  async function throttle(req, path) {
+    if (!path.startsWith('/api/') || path === '/api/health') return;
+    const isAuth = req.method === 'POST' && path.startsWith('/api/auth/');
+    const ok = await allow(`${isAuth ? 'auth' : 'api'}:${clientIp(req)}`, isAuth ? 30 : 1200, 60_000);
+    if (!ok) throw new HttpError(429, 'Too many requests. Try again in a minute.');
+  }
+
+  // Forget idle keys so the in-memory limiter cannot grow forever.
+  const sweep = setInterval(() => {
+    for (const [key, hits] of windows) if (Date.now() - hits.at(-1) > 60_000) windows.delete(key);
+  }, 60_000);
+  sweep.unref();
 
   const matchView = () => {
     const pos = engine.position('demo');
@@ -113,7 +129,7 @@ export async function createApp(config = {}) {
   const routes = [
     ['GET', /^\/api\/health$/, () => ({ status: 'ok' })],
     ['POST', /^\/api\/auth\/signup$/, async ({ req }) => auth.signup(await readJson(req))],
-    ['POST', /^\/api\/auth\/login$/, async ({ req }) => auth.login(await readJson(req), req.socket.remoteAddress)],
+    ['POST', /^\/api\/auth\/login$/, async ({ req }) => auth.login(await readJson(req), clientIp(req))],
     ['GET', /^\/api\/me$/, ({ req }) => ({ user: auth.require(req) })],
     ['GET', /^\/api\/matches$/, () => ({ matches: [matchView()] })],
     ['GET', /^\/api\/matches\/([\w-]+)$/, () => ({ match: matchView() })],
@@ -181,6 +197,7 @@ export async function createApp(config = {}) {
         return send(200, gzip ? gzipSync(raw) : raw, type,
           { 'cache-control': 'no-cache', vary: 'accept-encoding', ...(gzip && { 'content-encoding': 'gzip' }) });
       }
+      await throttle(req, url.pathname);
       for (const [method, pattern, handler] of routes) {
         const m = req.method === method && url.pathname.match(pattern);
         if (!m) continue;
