@@ -15,7 +15,7 @@ export function createLlm(env = process.env) {
     provider = openaiStyle(env.LLM_URL || 'https://openrouter.ai/api/v1/chat/completions', env.OPENROUTER_API_KEY, env.LLM_MODEL || 'meta-llama/llama-3.1-8b-instruct');
   } else if (env.GEMINI_API_KEY) {
     name = 'gemini';
-    const model = env.LLM_MODEL || 'gemini-2.5-flash-lite';
+    const model = env.LLM_MODEL || 'gemini-3.5-flash-lite';
     provider = {
       url: env.LLM_URL || `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
       headers: { 'x-goog-api-key': env.GEMINI_API_KEY },
