@@ -327,3 +327,40 @@ addEventListener('offline', () => status('Offline', true));
 setSession(session);
 start();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+
+// ---------- light / dark mode ----------
+const dark = matchMedia('(prefers-color-scheme: dark)');
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  const isDark = theme === 'dark';
+  $('#theme').textContent = isDark ? '☀️' : '🌙';
+  $('#theme').setAttribute('aria-label', `Switch to ${isDark ? 'light' : 'dark'} mode`);
+  document.querySelector('meta[name=theme-color]').content = isDark ? '#101213' : '#e9eef0';
+}
+applyTheme(store.get('theme') ?? (dark.matches ? 'dark' : 'light'));
+$('#theme').onclick = () => {
+  const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  store.set('theme', next);
+  applyTheme(next);
+};
+dark.addEventListener('change', (e) => store.get('theme') ?? applyTheme(e.matches ? 'dark' : 'light'));
+
+// ---------- chat bubble ----------
+const panel = $('#chat-panel'), bubble = $('#chat-bubble');
+function toggleChat(open) {
+  panel.hidden = !open;
+  bubble.setAttribute('aria-expanded', String(open));
+  bubble.setAttribute('aria-label', open ? 'Close fan chat' : 'Open fan chat');
+  if (!open) return bubble.focus();
+  $('#chat-badge').hidden = true;
+  $('#chat').scrollTop = $('#chat').scrollHeight;
+  $('#chat-input').focus();
+}
+bubble.onclick = () => toggleChat(panel.hidden);
+$('#chat-close').onclick = () => toggleChat(false);
+panel.addEventListener('keydown', (e) => e.key === 'Escape' && toggleChat(false));
+// Red dot for messages that arrive while the chat is closed (not for the history loaded at start).
+const opened = Date.now();
+new MutationObserver(() => {
+  if (panel.hidden && Date.now() - opened > 3000) $('#chat-badge').hidden = false;
+}).observe($('#chat'), { childList: true });

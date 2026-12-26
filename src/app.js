@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { openDb } from './db.js';
 import { createMatchEngine, HttpError } from './match.js';
 import { createHub } from './hub.js';
+import { gzipSync } from 'node:zlib';
 import { acceptWebSocket } from './ws.js';
 import { createAuth } from './auth.js';
 import { createLlm } from './llm.js';
@@ -175,7 +176,10 @@ export async function createApp(config = {}) {
       const url = new URL(req.url, 'http://local');
       if (req.method === 'GET' && Object.hasOwn(STATIC, url.pathname)) {
         const [file, type] = STATIC[url.pathname];
-        return send(200, await readFile(new URL(`../public/${file}`, import.meta.url)), type, { 'cache-control': 'no-cache' });
+                const raw = await readFile(new URL(`../public/${file}`, import.meta.url));
+        const gzip = /\bgzip\b/.test(req.headers['accept-encoding'] ?? '');
+        return send(200, gzip ? gzipSync(raw) : raw, type,
+          { 'cache-control': 'no-cache', vary: 'accept-encoding', ...(gzip && { 'content-encoding': 'gzip' }) });
       }
       for (const [method, pattern, handler] of routes) {
         const m = req.method === method && url.pathname.match(pattern);
