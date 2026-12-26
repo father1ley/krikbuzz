@@ -345,22 +345,35 @@ $('#theme').onclick = () => {
 };
 dark.addEventListener('change', (e) => store.get('theme') ?? applyTheme(e.matches ? 'dark' : 'light'));
 
-// ---------- chat bubble ----------
-const panel = $('#chat-panel'), bubble = $('#chat-bubble');
-function toggleChat(open) {
-  panel.hidden = !open;
-  bubble.setAttribute('aria-expanded', String(open));
-  bubble.setAttribute('aria-label', open ? 'Close fan chat' : 'Open fan chat');
-  if (!open) return bubble.focus();
-  $('#chat-badge').hidden = true;
-  $('#chat').scrollTop = $('#chat').scrollHeight;
-  $('#chat-input').focus();
+// ---------- chat and AI bubbles (one open at a time) ----------
+const popups = {
+  chat: { panel: $('#chat-panel'), bubble: $('#chat-bubble'), input: $('#chat-input'), name: 'fan chat' },
+  ask: { panel: $('#ask-panel'), bubble: $('#ask-bubble'), input: $('#ask-input'), name: 'Ask the match' },
+};
+function setPopup(key, open) {
+  const p = popups[key];
+  p.panel.hidden = !open;
+  p.bubble.setAttribute('aria-expanded', String(open));
+  p.bubble.setAttribute('aria-label', `${open ? 'Close' : 'Open'} ${p.name}`);
 }
-bubble.onclick = () => toggleChat(panel.hidden);
-$('#chat-close').onclick = () => toggleChat(false);
-panel.addEventListener('keydown', (e) => e.key === 'Escape' && toggleChat(false));
+function togglePopup(key, open) {
+  if (open) Object.keys(popups).forEach((other) => other !== key && setPopup(other, false));
+  setPopup(key, open);
+  const p = popups[key];
+  if (!open) return p.bubble.focus();
+  if (key === 'chat') {
+    $('#chat-badge').hidden = true;
+    $('#chat').scrollTop = $('#chat').scrollHeight;
+  }
+  p.input.focus();
+}
+for (const [key, p] of Object.entries(popups)) {
+  p.bubble.onclick = () => togglePopup(key, p.panel.hidden);
+  $(`#${key}-close`).onclick = () => togglePopup(key, false);
+  p.panel.addEventListener('keydown', (e) => e.key === 'Escape' && togglePopup(key, false));
+}
 // Red dot for messages that arrive while the chat is closed (not for the history loaded at start).
 const opened = Date.now();
 new MutationObserver(() => {
-  if (panel.hidden && Date.now() - opened > 3000) $('#chat-badge').hidden = false;
+  if (popups.chat.panel.hidden && Date.now() - opened > 3000) $('#chat-badge').hidden = false;
 }).observe($('#chat'), { childList: true });

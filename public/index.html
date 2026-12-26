@@ -47,23 +47,7 @@
         <table id="lb" hidden><thead><tr><th>#</th><th>Fan</th><th>Exact</th><th>Points</th></tr></thead><tbody></tbody></table>
       </section>
 
-      <section class="ask glass" aria-labelledby="h-ask">
-        <h2 id="h-ask">Ask the match</h2>
-        <p class="muted">Answers come only from the balls bowled in this match.</p>
-        <div class="chips" id="examples">
-          <button type="button">Who is the top scorer?</button>
-          <button type="button">Who has the most wickets?</button>
-          <button type="button">What is the run rate?</button>
-          <button type="button">How many sixes?</button>
-        </div>
-        <form id="ask-form" class="row">
-          <label class="sr" for="ask-input">Your question</label>
-          <input id="ask-input" maxlength="200" autocomplete="off" placeholder="Ask a question" required>
-          <button type="button" id="mic" aria-label="Ask by voice" hidden>🎤</button>
-          <button type="submit">Ask</button>
-        </form>
-        <ul id="answers" class="plain" aria-live="polite"></ul>
-      </section>
+
 
       <section class="scorecard glass" id="p-card" aria-labelledby="h-card">
         <h2 id="h-card">Scorecard</h2>
@@ -87,7 +71,27 @@
     </form>
   </section>
   <button type="button" id="chat-bubble" aria-label="Open fan chat" aria-expanded="false" aria-controls="chat-panel">💬<span id="chat-badge" hidden></span></button>
-
+    <section id="ask-panel" class="glass" aria-labelledby="h-ask" hidden>
+    <div class="chat-head">
+      <h2 id="h-ask">Ask the match (AI)</h2>
+      <button type="button" id="ask-close" aria-label="Close Ask the match">✕</button>
+    </div>
+    <p class="muted">Answers come only from the balls bowled in this match.</p>
+    <div class="chips" id="examples">
+      <button type="button">Who is the top scorer?</button>
+      <button type="button">Who has the most wickets?</button>
+      <button type="button">What is the run rate?</button>
+      <button type="button">How many sixes?</button>
+    </div>
+    <ul id="answers" class="plain" aria-live="polite"></ul>
+    <form id="ask-form" class="row">
+      <label class="sr" for="ask-input">Your question</label>
+      <input id="ask-input" maxlength="200" autocomplete="off" placeholder="Ask a question" required>
+      <button type="button" id="mic" aria-label="Ask by voice" hidden>🎤</button>
+      <button type="submit">Ask</button>
+    </form>
+  </section>
+  <button type="button" id="ask-bubble" aria-label="Open Ask the match" aria-expanded="false" aria-controls="ask-panel">🤖</button>
   <p id="announce" class="sr" aria-live="polite"></p>
 
   <dialog id="auth" aria-labelledby="auth-title">
